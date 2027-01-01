@@ -70,7 +70,7 @@ internal sealed partial class Scene : IDisposable
         int x = (int)screenX;
         int lift = (int)MathF.Round(125 * player.JumpHeight);
         Oval(x, (int)ground + 1, 51 - lift / 6, 10 - lift / 25, 0xB46843);
-        DrawRunner(x, (int)ground - lift, player.Action);
+        DrawRunner(x, (int)ground - lift, player.Action, run.StridePhase);
         for (; i >= 0; i--)
             DrawObstacle(obstacles[i], track.Distance);
         DrawHud(run);
@@ -175,11 +175,13 @@ internal sealed partial class Scene : IDisposable
         }
     }
 
-    private void DrawRunner(int x, int y, PlayerAction action)
+    private void DrawRunner(int x, int y, PlayerAction action, double phase = 0)
     {
         const int ink = 0x30202B, teal = 0x007775, red = 0xE53719, cream = 0xFFF4CE;
         bool sliding = action == PlayerAction.Sliding;
-        int hip = y - (sliding ? 13 : 52);
+        double stride = action == PlayerAction.Running ? Math.Sin(Math.Tau * phase) : 0;
+        int rise = (int)Math.Round(5 * stride * stride);
+        int hip = y - (sliding ? 13 : 52) - rise;
         int shoulder = hip - (sliding ? 25 : 43);
         int head = shoulder - (sliding ? 13 : 25);
 
@@ -188,16 +190,24 @@ internal sealed partial class Scene : IDisposable
         {
             int foot = x + side * (sliding ? 36 : 14);
             int sole = y - 7;
-            if (action == PlayerAction.Jumping || (!sliding && side == -1))
+            if (action == PlayerAction.Jumping)
                 sole -= 17;
-            Line(x + side * 10, hip, foot, sole, 17, ink);
+            int bend = (int)Math.Round(21 * Math.Max(0, side * stride));
+            sole -= bend;
+            foot += side * bend / 4;
+            int kneeX = x + side * (13 + bend / 2);
+            int kneeY = (hip + sole) / 2;
+            Line(x + side * 10, hip, kneeX, kneeY, 17, ink);
+            Oval(kneeX, kneeY, 8, 8, ink);
+            Line(kneeX, kneeY, foot, sole, 17, ink);
             Oval(foot, sole, 12, 9, ink);
             Oval(foot, sole + 2, 9, 5, 0xC06334);
         }
 
         // Sleeves, hand and chai tray.
-        Line(x - 17, shoulder + 7, x - 34, hip - 4, 17, 0x004E54);
-        Oval(x - 35, hip - 4, 8, 8, 0xBD562A);
+        int swing = (int)Math.Round(stride * 11);
+        Line(x - 17, shoulder + 7, x - 34 - swing / 2, hip - 4 - swing, 17, 0x004E54);
+        Oval(x - 35 - swing / 2, hip - 4 - swing, 8, 8, 0xBD562A);
         Line(x + 16, shoulder + 6, x + 34, shoulder + 24, 17, 0x004E54);
         Oval(x + 34, shoulder + 24, 8, 8, 0x004E54);
         Line(x + 34, shoulder + 24, x + 53, shoulder + 15, 12, 0xCD6232);
