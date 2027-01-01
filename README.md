@@ -1,12 +1,14 @@
 # Chai Rush
 
+This project is presented solely for Bilal Ali's portfolio. Using, copying, modifying, distributing or selling the code requires prior written permission from Bilal Ali.
+
 Carry a tray of hot chai through a three-lane bazaar. Chai Rush is a Windows game built with C#, .NET 10 and MonoGame DesktopGL.
 
 ![The chai runner approaching a cow and a hanging banner in the bazaar](docs/chai-rush.png)
 
 **Milestone 2** adds an endless track. The runner starts at 8 units per second and reaches 18 after 50 seconds. Each row leaves a clear lane within one step of the previous safe lane.
 
-## Run on Windows
+## Run on Windows with permission
 
 Install [Git for Windows](https://git-scm.com/download/win) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run these commands in PowerShell.
 
@@ -51,4 +53,4 @@ The xUnit suite covers movement, speed, collisions and obstacle reuse. It simula
 
 ## License
 
-Chai Rush uses the [MIT License](LICENSE). See [CREDITS.md](CREDITS.md) for third-party licenses.
+Copyright (c) 2027 Bilal Ali. [All rights reserved](LICENSE). Third-party libraries and assets remain subject to their own licenses, listed in [CREDITS.md](CREDITS.md).
