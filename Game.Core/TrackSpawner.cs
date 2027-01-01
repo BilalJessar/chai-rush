@@ -1,6 +1,7 @@
 namespace Game.Core;
 
 public enum ObstacleKind { Rickshaw, FruitCart, Banner, Cow }
+public readonly record struct SugarCube(int X, double Position);
 
 public sealed class Obstacle
 {
@@ -29,6 +30,8 @@ public sealed class TrackSpawner
 
     private readonly Random _random;
     private readonly Obstacle[] _pool = new Obstacle[PoolSize];
+    private readonly SugarCube[] _cubes = new SugarCube[PoolSize / 2];
+    private int _cubeCount;
     private int _count;
     private int _clearLane;
     private double _nextRow = 22;
@@ -36,6 +39,8 @@ public sealed class TrackSpawner
     public double Speed { get; private set; } = 8;
     public double Distance { get; private set; }
     public ReadOnlySpan<Obstacle> Obstacles => _pool.AsSpan(0, _count);
+    public ReadOnlySpan<SugarCube> Cubes => _cubes.AsSpan(0, _cubeCount);
+    public int CollectedThisStep { get; private set; }
 
     public TrackSpawner(int? seed = null)
     {
@@ -54,6 +59,14 @@ public sealed class TrackSpawner
         double endSpeed = Math.Min(MaxSpeed, Speed + Acceleration * seconds);
         Distance += (Speed + endSpeed) * 0.5 * accelerating + endSpeed * (seconds - accelerating);
         Speed = endSpeed;
+
+        CollectedThisStep = 0;
+        while (_cubeCount > 0 && _cubes[0].Position <= Distance)
+        {
+            if (_cubes[0].X == player.X)
+                CollectedThisStep++;
+            Array.Copy(_cubes, 1, _cubes, 0, --_cubeCount);
+        }
 
         foreach (var obstacle in Obstacles)
         {
@@ -87,6 +100,8 @@ public sealed class TrackSpawner
 
             if (_nextRow >= Distance - Behind)
             {
+                if (_nextRow > Distance)
+                    _cubes[_cubeCount++] = new SugarCube(_clearLane, _nextRow);
                 Spawn(first);
                 if (_random.Next(2) == 0)
                     Spawn(second);

@@ -40,15 +40,22 @@ internal sealed partial class Scene : IDisposable
         device.SetRenderTarget(null);
     }
 
-    public void Draw(PlayerController player, TrackSpawner track)
+    public void Draw(GameRun run)
     {
+        var player = run.Player;
+        var track = run.Track;
         _batch.Begin();
         _batch.Draw(_background, Vector2.Zero, Color.White);
         PerspectiveRenderer.DrawTrack(_batch, _pixel, track.Distance);
         var obstacles = track.Obstacles;
         int i = obstacles.Length - 1;
+        int cube = track.Cubes.Length - 1;
         for (; i >= 0 && obstacles[i].Position > track.Distance; i--)
+        {
+            if (cube >= 0 && track.Cubes[cube].Position == obstacles[i].Position)
+                DrawCube(track.Cubes[cube--], track.Distance);
             DrawObstacle(obstacles[i], track.Distance);
+        }
 
         var (screenX, ground, _) = PerspectiveRenderer.Project(player.X, 0);
         int x = (int)screenX;
@@ -57,6 +64,7 @@ internal sealed partial class Scene : IDisposable
         DrawRunner(x, (int)ground - lift, player.Action);
         for (; i >= 0; i--)
             DrawObstacle(obstacles[i], track.Distance);
+        DrawHud(run);
         _batch.End();
     }
 
