@@ -1,6 +1,6 @@
 # Chai Rush
 
-All artwork in M1 is original and drawn in C# using flat shapes. No external art, fonts or audio are used.
+The artwork, bitmap lettering and five sound effects are original. C# code draws the shapes and generates the audio samples. No external art, fonts or recordings are used.
 
 ## Framework and libraries
 

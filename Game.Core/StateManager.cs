@@ -1,6 +1,7 @@
 namespace Game.Core;
 
 public enum Screen { MainMenu, Playing, Paused, GameOver }
+public enum RunEvent { Jump, Slide, Sugar, Hit, GameOver }
 
 public sealed class StateManager(BestScoreStore? records = null)
 {
@@ -10,6 +11,7 @@ public sealed class StateManager(BestScoreStore? records = null)
     public GameRun Run { get; private set; } = new();
     public bool SecondOption { get; private set; }
     public bool QuitRequested { get; private set; }
+    public event Action<RunEvent>? Feedback;
 
     public void Update(TimeSpan elapsed, PlayerInput input)
     {
@@ -48,10 +50,18 @@ public sealed class StateManager(BestScoreStore? records = null)
 
         if (Current == Screen.Playing)
         {
+            int cups = Run.Meter.Cups;
             Run.Update(elapsed, input);
+            if (Run.Player.StartedAction)
+                Feedback?.Invoke(Run.Player.Action == PlayerAction.Jumping ? RunEvent.Jump : RunEvent.Slide);
+            if (Run.Track.CollectedThisStep > 0)
+                Feedback?.Invoke(RunEvent.Sugar);
+            if (Run.Meter.Cups < cups)
+                Feedback?.Invoke(RunEvent.Hit);
             if (Run.Meter.Empty)
             {
                 Current = Screen.GameOver;
+                Feedback?.Invoke(RunEvent.GameOver);
                 if (Run.Score.Score > BestScore)
                 {
                     BestScore = Run.Score.Score;

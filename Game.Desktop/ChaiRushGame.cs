@@ -10,6 +10,7 @@ public sealed class ChaiRushGame : Microsoft.Xna.Framework.Game
     private readonly StateManager _state = new(new BestScoreStore(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChaiRush")));
     private Scene _scene = null!;
+    private GameSounds _sounds = null!;
 
     public ChaiRushGame()
     {
@@ -22,9 +23,19 @@ public sealed class ChaiRushGame : Microsoft.Xna.Framework.Game
         IsMouseVisible = true;
     }
 
-    protected override void LoadContent() => _scene = new Scene(GraphicsDevice);
+    protected override void LoadContent()
+    {
+        _scene = new Scene(GraphicsDevice);
+        _sounds = new GameSounds();
+        _state.Feedback += _sounds.Play;
+    }
 
-    protected override void UnloadContent() => _scene.Dispose();
+    protected override void UnloadContent()
+    {
+        _state.Feedback -= _sounds.Play;
+        _sounds.Dispose();
+        _scene.Dispose();
+    }
 
     protected override void Update(GameTime gameTime)
     {
