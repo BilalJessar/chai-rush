@@ -2,8 +2,9 @@ namespace Game.Core;
 
 public enum Screen { MainMenu, Playing, Paused, GameOver }
 
-public sealed class StateManager
+public sealed class StateManager(BestScoreStore? records = null)
 {
+    public int BestScore { get; private set; } = records?.Load() ?? 0;
     private PlayerInput _previous;
     public Screen Current { get; private set; } = Screen.MainMenu;
     public GameRun Run { get; private set; } = new();
@@ -49,7 +50,14 @@ public sealed class StateManager
         {
             Run.Update(elapsed, input);
             if (Run.Meter.Empty)
+            {
                 Current = Screen.GameOver;
+                if (Run.Score.Score > BestScore)
+                {
+                    BestScore = Run.Score.Score;
+                    records?.Save(BestScore);
+                }
+            }
         }
     }
 }
