@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Game.Core/Game.Core.csproj" />
+  <Project Path="Game.Desktop/Game.Desktop.csproj" />
+  <Project Path="Game.Tests/Game.Tests.csproj" />
+</Solution>

@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chai Rush",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/Game.Desktop/Game.Desktop.csproj"
+    }
+  ]
+}
