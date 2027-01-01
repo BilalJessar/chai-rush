@@ -2,9 +2,9 @@
 
 Carry a tray of hot chai through a three-lane bazaar. Chai Rush is a Windows game built with C#, .NET 10 and MonoGame DesktopGL.
 
-![The chai runner in the middle lane between two rows of market stalls](docs/chai-rush.png)
+![The chai runner approaching a cow and a hanging banner in the bazaar](docs/chai-rush.png)
 
-**Milestone 1** is a playable movement prototype. The scene stays still while you switch lanes, jump and slide. Endless scrolling, obstacles, scoring and menus are planned for later milestones.
+**Milestone 2** adds an endless track. The runner starts at 8 units per second and reaches 18 after 50 seconds. Each row leaves a clear lane within one step of the previous safe lane.
 
 ## Run on Windows
 
@@ -29,23 +29,25 @@ The build restores MonoGame and the test packages from NuGet. You can also open 
 | Slide for 0.7 seconds | Down arrow or S |
 | Close the window | Alt + F4 |
 
-Start in the middle lane. Tap a direction twice to check that the runner stops at the edge. Jump or slide, then change lanes before landing or standing up. Holding a key triggers its action only once.
+Change lanes to avoid rickshaws and cows, jump over fruit carts and slide under banners. You can steer while jumping or sliding. A missed obstacle flashes red as it passes. Scoring and chai loss are planned for the next milestone.
 
 ## Tests
 
-Run the movement tests from the repository root.
+Run the tests from the repository root.
 
 ```powershell
 dotnet test
 ```
 
-The xUnit tests cover lane boundaries, held keys, action timing and steering during jumps and slides.
+The xUnit suite covers movement, speed, collisions and obstacle reuse. It simulates three minutes of play with each of 32 seeds to verify that the track stays passable and uses a fixed pool of six obstacles.
+
+[GitHub Actions](.github/workflows/ci.yml) builds the solution in Release mode on Windows and runs the tests for pull requests targeting `main` and pushes to `main`. Download the `windows-test-results` artifact from a workflow run to inspect the TRX report. Reports are kept for seven days.
 
 ## Projects
 
-- [Game.Core](Game.Core) contains the player movement rules and input interface.
+- [Game.Core](Game.Core) contains the movement rules, input interface and obstacle spawner.
 - [Game.Desktop](Game.Desktop) runs the MonoGame window, reads keyboard input and draws the bazaar.
-- [Game.Tests](Game.Tests) tests the movement rules without opening a game window.
+- [Game.Tests](Game.Tests) tests the game rules without opening a game window.
 
 ## License
 
