@@ -33,6 +33,7 @@ internal sealed partial class Scene
                 Panel(85, 370, 500);
                 Center("GAME OVER", 118, 7, Honey);
                 Center($"SCORE {state.Run.Score.Score}", 205, 4, Cream);
+                Center($"BEST {state.BestScore}", 252, 4, Honey);
                 Option("RETRY", 307, !state.SecondOption);
                 Option("MENU", 365, state.SecondOption);
             }

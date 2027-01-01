@@ -7,7 +7,8 @@ namespace Game.Desktop;
 public sealed class ChaiRushGame : Microsoft.Xna.Framework.Game
 {
     private readonly IPlayerInput _input = new KeyboardInput();
-    private readonly StateManager _state = new();
+    private readonly StateManager _state = new(new BestScoreStore(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChaiRush")));
     private Scene _scene = null!;
 
     public ChaiRushGame()
