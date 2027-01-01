@@ -10,6 +10,7 @@ public sealed class PlayerController
 
     public int X { get; private set; }
     public PlayerAction Action { get; private set; }
+    public bool StartedAction { get; private set; }
 
     public float JumpHeight
     {
@@ -25,6 +26,7 @@ public sealed class PlayerController
 
     public void Update(TimeSpan elapsed, PlayerInput input)
     {
+        StartedAction = false;
         if (Action != PlayerAction.Running)
         {
             _elapsed += elapsed;
@@ -44,6 +46,7 @@ public sealed class PlayerController
                 Action = PlayerAction.Jumping;
             else if (input.Slide && !_previous.Slide)
                 Action = PlayerAction.Sliding;
+            StartedAction = Action != PlayerAction.Running;
         }
 
         _previous = input;
