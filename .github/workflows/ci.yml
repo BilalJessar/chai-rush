@@ -51,3 +51,6 @@ jobs:
           path: TestResults/*.trx
           retention-days: 7
           if-no-files-found: error
+
+      - name: Verify the self-contained Windows package
+        run: ./scripts/publish-win-x64.ps1
