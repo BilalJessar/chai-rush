@@ -40,12 +40,21 @@ internal sealed partial class Scene : IDisposable
         device.SetRenderTarget(null);
     }
 
-    public void Draw(GameRun run)
+    public void Draw(StateManager state)
+    {
+        _batch.Begin();
+        _batch.Draw(_background, Vector2.Zero, Color.White);
+        if (state.Current != Screen.MainMenu)
+            DrawRun(state.Run);
+        if (state.Current != Screen.Playing)
+            DrawMenu(state);
+        _batch.End();
+    }
+
+    private void DrawRun(GameRun run)
     {
         var player = run.Player;
         var track = run.Track;
-        _batch.Begin();
-        _batch.Draw(_background, Vector2.Zero, Color.White);
         PerspectiveRenderer.DrawTrack(_batch, _pixel, track.Distance);
         var obstacles = track.Obstacles;
         int i = obstacles.Length - 1;
@@ -65,7 +74,6 @@ internal sealed partial class Scene : IDisposable
         for (; i >= 0; i--)
             DrawObstacle(obstacles[i], track.Distance);
         DrawHud(run);
-        _batch.End();
     }
 
     private void DrawBazaar()
