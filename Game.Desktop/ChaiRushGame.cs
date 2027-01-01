@@ -8,6 +8,7 @@ public sealed class ChaiRushGame : Microsoft.Xna.Framework.Game
 {
     private readonly IPlayerInput _input = new KeyboardInput();
     private readonly PlayerController _player = new();
+    private readonly TrackSpawner _track = new();
     private Scene _scene = null!;
 
     public ChaiRushGame()
@@ -28,14 +29,17 @@ public sealed class ChaiRushGame : Microsoft.Xna.Framework.Game
     protected override void Update(GameTime gameTime)
     {
         if (IsActive)
+        {
             _player.Update(gameTime.ElapsedGameTime, _input.Read());
+            _track.Update(gameTime.ElapsedGameTime, _player);
+        }
 
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        _scene.Draw(_player);
+        _scene.Draw(_player, _track);
         base.Draw(gameTime);
     }
 }

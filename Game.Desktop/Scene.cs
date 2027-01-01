@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Game.Desktop;
 
-internal sealed class Scene : IDisposable
+internal sealed partial class Scene : IDisposable
 {
     public const int Width = 960;
     public const int Height = 540;
@@ -28,24 +28,35 @@ internal sealed class Scene : IDisposable
         }
         _circle.SetData(pixels);
 
-        // The practice scene never moves, so paint it once.
+        // Cache the skyline and stalls separately from the moving road markings.
         _background = new RenderTarget2D(device, Width, Height);
         device.SetRenderTarget(_background);
         device.Clear(Rgb(0xFFBC70));
         _batch.Begin();
         DrawBazaar();
         _batch.End();
+        foreach (var kind in Enum.GetValues<ObstacleKind>())
+            _sprites[(int)kind] = CreateObstacleSprite(device, kind);
         device.SetRenderTarget(null);
     }
 
-    public void Draw(PlayerController player)
+    public void Draw(PlayerController player, TrackSpawner track)
     {
         _batch.Begin();
         _batch.Draw(_background, Vector2.Zero, Color.White);
-        int x = Width / 2 + player.X * 110;
+        PerspectiveRenderer.DrawTrack(_batch, _pixel, track.Distance);
+        var obstacles = track.Obstacles;
+        int i = obstacles.Length - 1;
+        for (; i >= 0 && obstacles[i].Position > track.Distance; i--)
+            DrawObstacle(obstacles[i], track.Distance);
+
+        var (screenX, ground, _) = PerspectiveRenderer.Project(player.X, 0);
+        int x = (int)screenX;
         int lift = (int)MathF.Round(125 * player.JumpHeight);
-        Oval(x, 453, 51 - lift / 6, 10 - lift / 25, 0xB46843);
-        DrawRunner(x, 452 - lift, player.Action);
+        Oval(x, (int)ground + 1, 51 - lift / 6, 10 - lift / 25, 0xB46843);
+        DrawRunner(x, (int)ground - lift, player.Action);
+        for (; i >= 0; i--)
+            DrawObstacle(obstacles[i], track.Distance);
         _batch.End();
     }
 
@@ -80,18 +91,12 @@ internal sealed class Scene : IDisposable
         }
 
         Box(0, 220, Width, 320, 0xC46739);
-        Band(220, 540, 380, 580, 48, 912, 0x943D2C);
-        Band(220, 540, 385, 575, 65, 895, 0xFFCA72);
-        Band(220, 540, 390, 570, 78, 882, 0xE79754);
-        Band(220, 540, 450, 510, 346, 614, 0xF2AB5F);
-        foreach (int y in new[] { 235, 256, 290, 341, 414, 513 })
-        {
-            int half = y - 130;
-            Box(480 - half, y, 2 * half, 2, 0xD78346);
-        }
+        Band(220, 540, 430, 530, 0, 960, 0x943D2C);
+        Band(220, 540, 433, 527, 20, 940, 0xFFCA72);
+        Band(220, 540, 435, 525, 42, 918, 0xE79754);
+        Band(220, 540, 465, 495, 334, 626, 0xF2AB5F);
         foreach (int side in new[] { -1, 1 })
         {
-            Line(480 + side * 30, 220, 480 + side * 134, 540, 4, 0xFFD77E);
             DrawStalls(side);
         }
 
@@ -163,7 +168,7 @@ internal sealed class Scene : IDisposable
         int head = shoulder - (sliding ? 13 : 25);
 
         // Trousers and shoes.
-        foreach (int side in new[] { -1, 1 })
+        for (int side = -1; side <= 1; side += 2)
         {
             int foot = x + side * (sliding ? 36 : 14);
             int sole = y - 7;
@@ -244,6 +249,8 @@ internal sealed class Scene : IDisposable
 
     public void Dispose()
     {
+        foreach (var sprite in _sprites)
+            sprite.Dispose();
         _background.Dispose();
         _circle.Dispose();
         _pixel.Dispose();
