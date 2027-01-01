@@ -41,6 +41,7 @@ public sealed class TrackSpawner
     public ReadOnlySpan<Obstacle> Obstacles => _pool.AsSpan(0, _count);
     public ReadOnlySpan<SugarCube> Cubes => _cubes.AsSpan(0, _cubeCount);
     public int CollectedThisStep { get; private set; }
+    public bool HitThisStep { get; private set; }
 
     public TrackSpawner(int? seed = null)
     {
@@ -68,10 +69,14 @@ public sealed class TrackSpawner
             Array.Copy(_cubes, 1, _cubes, 0, --_cubeCount);
         }
 
+        HitThisStep = false;
         foreach (var obstacle in Obstacles)
         {
             if (previous < obstacle.Position && obstacle.Position <= Distance)
+            {
                 obstacle.WasHit = obstacle.Blocks(player.X, player.Action);
+                HitThisStep |= obstacle.WasHit;
+            }
         }
 
         // Keep the active prefix ordered by distance and reuse expired objects at the tail.

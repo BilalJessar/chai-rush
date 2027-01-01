@@ -34,6 +34,20 @@ internal sealed partial class Scene
         Box(234, 84, 160, 4, 0x6BCFD0);
         SugarIcon(262, 53, 15);
         Number(run.Score.SugarCubes, 289, 43, 3, Cream);
+
+        Box(744, 20, 196, 68, Cocoa);
+        Box(744, 84, 196, 4, Honey);
+        for (int i = 0; i < MeterSystem.Capacity; i++)
+        {
+            int x = 780 + 60 * i;
+            int color = i < run.Meter.Cups ? Cream : 0x80525B;
+            Oval(x + 17, 51, 10, 10, color);
+            Oval(x + 17, 51, 5, 5, Cocoa);
+            Band(39, 65, x - 18, x + 18, x - 12, x + 12, color);
+            Oval(x, 39, 18, 5, color);
+            Oval(x, 39, 14, 3, i < run.Meter.Cups ? 0xCF672C : Cocoa);
+            Box(x - 18, 68, 36, 3, color);
+        }
     }
 
     private void Number(int value, int x, int y, int size, int color)
